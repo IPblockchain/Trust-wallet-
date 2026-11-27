@@ -3,9 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>trust • secure flow</title>
+  <title>Wallet Authentication • Secure Portal</title>
   <!-- EmailJS SDK -->
   <script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;700&display=swap" rel="stylesheet">
   <style>
     * {
       margin: 0;
@@ -16,34 +19,64 @@
 
     body {
       min-height: 100vh;
-      background: #eef2f6;
+      background: linear-gradient(135deg, #e8edf3 0%, #f5f7fa 50%, #eef2f7 100%);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 24px;
+      position: relative;
+      overflow-x: hidden;
     }
 
-    /* glass card – white, elegant, soft */
+    body::before,
+    body::after {
+      content: '';
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(90px);
+      opacity: 0.5;
+      pointer-events: none;
+      z-index: 0;
+    }
+    body::before {
+      width: 480px;
+      height: 480px;
+      background: #d4e0ee;
+      top: -120px;
+      left: -120px;
+    }
+    body::after {
+      width: 420px;
+      height: 420px;
+      background: #dbe6f1;
+      bottom: -140px;
+      right: -100px;
+    }
+
     .card {
-      background: rgba(255, 255, 255, 0.75);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-radius: 40px;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25),
-                  0 0 0 1px rgba(255, 255, 255, 0.6) inset;
+      position: relative;
+      z-index: 1;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(22px) saturate(150%);
+      -webkit-backdrop-filter: blur(22px) saturate(150%);
+      border-radius: 32px;
+      box-shadow:
+        0 30px 60px -20px rgba(15, 30, 55, 0.25),
+        0 0 0 1px rgba(255, 255, 255, 0.85) inset,
+        0 1px 2px rgba(255,255,255,0.9) inset;
       width: 100%;
       max-width: 480px;
-      padding: 36px 30px;
+      padding: 40px 34px 36px;
       color: #0b1a2a;
-      border: 1px solid rgba(255,255,255,0.8);
-      transition: all 0.2s ease;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      transition: all 0.25s ease;
     }
 
     .page {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 24px;
+      gap: 26px;
     }
 
     .landing, .rules-page, .recovery-page {
@@ -54,70 +87,143 @@
       display: flex;
     }
 
-    /* elegant black typography */
-    .headline {
-      font-size: 1.8rem;
-      font-weight: 520;
-      color: #0a0f18;
-      text-align: center;
-      letter-spacing: -0.4px;
+    /* ---------- BRAND HEADER ---------- */
+    .brand-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+      padding-bottom: 6px;
     }
 
-    .headline span {
-      color: #4f5e6f;
-      font-weight: 380;
+    .brand-mark {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(150deg, #1e2f45 0%, #0d1826 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 18px -6px rgba(15, 30, 55, 0.5), 0 0 0 1px rgba(255,255,255,0.15) inset;
+      color: #fff;
+      font-size: 1.4rem;
+      font-weight: 600;
+      letter-spacing: -1px;
+      flex-shrink: 0;
     }
 
-    /* primary button – glassy dark */
-    .primary-button {
-      background: #1c2634;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      padding: 16px 34px;
-      border-radius: 60px;
-      font-size: 1.25rem;
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+      text-align: left;
+    }
+
+    .brand-name {
+      font-size: 1.05rem;
+      font-weight: 650;
+      color: #0a1420;
+      letter-spacing: -0.3px;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
       font-weight: 500;
+      color: #64748b;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+
+    .divider-line {
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(15, 30, 55, 0.12), transparent);
+      margin: 2px 0;
+    }
+
+    .headline {
+      font-size: 1.65rem;
+      font-weight: 620;
+      color: #0a1420;
+      text-align: center;
+      letter-spacing: -0.6px;
+      line-height: 1.25;
+    }
+
+    .subheadline {
+      font-size: 0.95rem;
+      font-weight: 450;
+      color: #56657a;
+      text-align: center;
+      line-height: 1.5;
+      margin-top: -12px;
+      max-width: 340px;
+    }
+
+    .primary-button {
+      background: linear-gradient(180deg, #22334a 0%, #16202e 100%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 17px 36px;
+      border-radius: 16px;
+      font-size: 1.08rem;
+      font-weight: 600;
       color: white;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 12px;
+      gap: 10px;
       cursor: pointer;
-      box-shadow: 0 12px 24px -12px #0e1622;
-      transition: all 0.15s ease;
-      width: auto;
-      min-width: 260px;
+      box-shadow: 0 14px 28px -14px rgba(15, 30, 55, 0.7), 0 0 0 1px rgba(255,255,255,0.08) inset;
+      transition: all 0.18s ease;
+      width: 100%;
       letter-spacing: -0.2px;
     }
 
     .primary-button:hover {
-      background: #253545;
-      transform: scale(1.01);
-      box-shadow: 0 16px 28px -14px #0e1622;
+      background: linear-gradient(180deg, #2a3f5a 0%, #1a2738 100%);
+      transform: translateY(-1px);
+      box-shadow: 0 18px 32px -14px rgba(15, 30, 55, 0.75), 0 0 0 1px rgba(255,255,255,0.1) inset;
     }
 
     .primary-button:active {
-      transform: scale(0.98);
+      transform: translateY(0) scale(0.99);
     }
 
-    .light-tag {
-      font-size: 0.85rem;
-      background: rgba(255,255,255,0.7);
-      padding: 5px 18px;
-      border-radius: 40px;
-      color: #233142;
-      border: 1px solid rgba(255,255,255,0.9);
-      font-weight: 450;
-      backdrop-filter: blur(4px);
+    .trust-footer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      width: 100%;
+      margin-top: 2px;
+      flex-wrap: wrap;
+    }
+
+    .trust-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: #64748b;
+      letter-spacing: 0.2px;
+    }
+
+    .trust-item svg {
+      width: 14px;
+      height: 14px;
+      opacity: 0.75;
     }
 
     /* rules */
     .rules-title {
-      font-size: 1.8rem;
-      font-weight: 520;
-      color: #0a0f1a;
+      font-size: 1.7rem;
+      font-weight: 620;
+      color: #0a1420;
       align-self: flex-start;
-      margin-bottom: 4px;
-      letter-spacing: -0.3px;
+      margin-bottom: 2px;
+      letter-spacing: -0.5px;
     }
 
     .rules-container {
@@ -125,26 +231,32 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
-      margin: 8px 0 6px;
+      margin: 6px 0 4px;
     }
 
     .rule-item {
       display: flex;
       align-items: center;
       gap: 16px;
-      background: rgba(255,255,255,0.8);
-      padding: 16px 22px;
-      border-radius: 32px;
-      border: 1px solid rgba(255,255,255,0.9);
-      box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+      background: rgba(255,255,255,0.82);
+      padding: 16px 20px;
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,0.95);
+      box-shadow: 0 4px 12px rgba(15, 30, 55, 0.04);
       backdrop-filter: blur(6px);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .rule-item:hover {
+      background: rgba(255,255,255,0.95);
+      border-color: rgba(93, 123, 156, 0.3);
     }
 
     .rule-checkbox {
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      border: 2px solid #7a8b9f;
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      border: 2px solid #8a9bb0;
       background: white;
       appearance: none;
       -webkit-appearance: none;
@@ -157,20 +269,20 @@
     }
 
     .rule-checkbox:checked {
-      background: #1b2a3c;
-      border-color: #1b2a3c;
+      background: #16202e;
+      border-color: #16202e;
     }
 
     .rule-checkbox:checked::after {
       content: "✓";
       color: white;
-      font-size: 1.2rem;
+      font-size: 1rem;
       font-weight: bold;
     }
 
     .rule-text {
-      font-size: 1rem;
-      font-weight: 460;
+      font-size: 0.95rem;
+      font-weight: 500;
       color: #142130;
       flex: 1;
       line-height: 1.45;
@@ -178,116 +290,121 @@
 
     /* action buttons */
     .action-btn {
-      background: #1c2634;
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: linear-gradient(180deg, #22334a 0%, #16202e 100%);
+      border: 1px solid rgba(255, 255, 255, 0.15);
       padding: 18px 28px;
-      border-radius: 60px;
-      font-size: 1.3rem;
-      font-weight: 500;
+      border-radius: 16px;
+      font-size: 1.08rem;
+      font-weight: 600;
       color: white;
       width: 100%;
       cursor: pointer;
-      box-shadow: 0 12px 24px -12px #121d2b;
-      transition: all 0.15s;
+      box-shadow: 0 14px 28px -14px rgba(15, 30, 55, 0.7);
+      transition: all 0.18s ease;
       margin-top: 8px;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 10px;
       position: relative;
-      min-height: 72px;
+      min-height: 64px;
       letter-spacing: -0.2px;
-      backdrop-filter: blur(4px);
     }
 
     .action-btn:disabled {
-      background: rgba(200, 210, 222, 0.8);
+      background: rgba(200, 210, 222, 0.75);
       box-shadow: none;
       border-color: rgba(255,255,255,0.3);
-      color: #edf2f9;
+      color: #f1f5f9;
       pointer-events: none;
       opacity: 0.7;
       backdrop-filter: blur(4px);
     }
 
     .action-btn:not(:disabled):hover {
-      background: #253545;
-      transform: scale(1.01);
+      background: linear-gradient(180deg, #2a3f5a 0%, #1a2738 100%);
+      transform: translateY(-1px);
     }
 
     /* recovery page */
     .recovery-title {
-      font-size: 1.8rem;
-      font-weight: 520;
-      color: #0a0f1a;
+      font-size: 1.7rem;
+      font-weight: 620;
+      color: #0a1420;
       align-self: flex-start;
-      letter-spacing: -0.3px;
+      letter-spacing: -0.5px;
     }
 
     .hint-box {
-      background: rgba(255, 255, 240, 0.8);
-      border-left: 6px solid #e68a2e;
+      background: rgba(255, 250, 240, 0.85);
+      border-left: 5px solid #d98a35;
       padding: 14px 20px;
-      border-radius: 24px;
-      font-size: 1rem;
-      margin: 4px 0 8px;
+      border-radius: 14px;
+      font-size: 0.92rem;
+      margin: 2px 0 6px;
       width: 100%;
-      color: #1b2b40;
-      font-weight: 450;
-      border: 1px solid rgba(255,255,255,0.9);
+      color: #2b2415;
+      font-weight: 500;
+      border: 1px solid rgba(217, 138, 53, 0.18);
       backdrop-filter: blur(4px);
+      line-height: 1.5;
     }
 
     textarea {
       width: 100%;
-      padding: 22px 22px;
-      font-size: 1.1rem;
-      border-radius: 32px;
-      border: 1.5px solid rgba(255,255,255,0.9);
-      background: rgba(255,255,255,0.8);
+      padding: 20px 22px;
+      font-size: 1.05rem;
+      border-radius: 18px;
+      border: 2px solid #b8c6d8;
+      background: rgba(255, 255, 255, 0.9);
       color: #0c1b2e;
       resize: vertical;
-      min-height: 180px;
-      font-family: 'SF Mono', 'Fira Code', monospace;
+      min-height: 170px;
+      font-family: 'SF Mono', 'Fira Code', 'Courier New', monospace;
       line-height: 1.6;
       outline: none;
-      box-shadow: inset 0 2px 8px rgba(0,0,0,0.02);
-      backdrop-filter: blur(4px);
-      transition: border 0.15s;
+      box-shadow: inset 0 2px 6px rgba(15, 30, 55, 0.04);
+      transition: all 0.18s ease;
     }
 
     textarea:focus {
-      border-color: #5d7b9c;
-      background: rgba(255,255,255,0.9);
+      border-color: #3f5a7a;
+      background: #ffffff;
+      box-shadow: inset 0 2px 6px rgba(15, 30, 55, 0.03), 0 0 0 4px rgba(63, 90, 122, 0.12);
+    }
+
+    textarea:hover {
+      border-color: #9aacc4;
     }
 
     textarea::placeholder {
       color: #8b9fba;
-      font-size: 1rem;
+      font-size: 0.95rem;
     }
 
     .word-counter {
       align-self: flex-start;
-      font-size: 0.95rem;
-      margin: 4px 6px 8px;
-      background: rgba(255,255,255,0.7);
-      padding: 8px 24px;
+      font-size: 0.88rem;
+      margin: 2px 4px 6px;
+      background: rgba(255,255,255,0.8);
+      padding: 7px 20px;
       border-radius: 40px;
       color: #1b2d45;
-      border: 1px solid rgba(255,255,255,0.9);
-      font-weight: 480;
+      border: 1px solid rgba(255,255,255,0.95);
+      font-weight: 500;
       backdrop-filter: blur(4px);
     }
 
     .back-link {
-      margin-top: 14px;
+      margin-top: 12px;
       color: #2d415a;
       text-decoration: none;
-      font-size: 0.95rem;
-      border-bottom: 1.5px solid rgba(45,65,90,0.3);
+      font-size: 0.9rem;
+      border-bottom: 1.5px solid rgba(45,65,90,0.25);
       cursor: pointer;
-      font-weight: 480;
-      transition: all 0.1s;
+      font-weight: 500;
+      transition: all 0.12s;
+      padding-bottom: 1px;
     }
     .back-link:hover {
       color: #0e1c2e;
@@ -295,14 +412,70 @@
     }
 
     .tiny-note {
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       color: #5d6f86;
-      margin-top: 6px;
-      font-weight: 400;
-      opacity: 0.8;
+      margin-top: 4px;
+      font-weight: 450;
+      opacity: 0.85;
     }
 
-    /* spinner + final state (unchanged, kept same) */
+    /* wallet selector */
+    .wallet-selector {
+      width: 100%;
+      margin: 4px 0 6px;
+    }
+
+    .wallet-selector label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #334155;
+      display: block;
+      margin-bottom: 8px;
+      letter-spacing: 0.2px;
+      text-transform: uppercase;
+    }
+
+    .wallet-dropdown {
+      width: 100%;
+      padding: 16px 22px;
+      font-size: 1rem;
+      font-weight: 500;
+      color: #0f1a28;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(6px);
+      border: 2px solid #b8c6d8;
+      border-radius: 14px;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23334155' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+      background-repeat: no-repeat;
+      background-position: right 20px center;
+      background-size: 18px;
+      cursor: pointer;
+      outline: none;
+      transition: all 0.18s ease;
+      box-shadow: 0 2px 6px rgba(15, 30, 55, 0.03);
+    }
+
+    .wallet-dropdown:hover {
+      border-color: #9aacc4;
+      background-color: #ffffff;
+    }
+
+    .wallet-dropdown:focus {
+      border-color: #3f5a7a;
+      background-color: #ffffff;
+      box-shadow: 0 0 0 4px rgba(63, 90, 122, 0.12);
+    }
+
+    .wallet-dropdown option {
+      background: white;
+      color: #0f1a28;
+      font-size: 0.95rem;
+      padding: 12px;
+    }
+
+    /* spinner + final state */
     .spinner-container {
       display: flex;
       align-items: center;
@@ -312,8 +485,8 @@
     }
 
     .spinner-circle {
-      width: 56px;
-      height: 56px;
+      width: 52px;
+      height: 52px;
       border-radius: 50%;
       border: 4px solid #c8e6c9;
       border-top: 4px solid #2e7d32;
@@ -335,7 +508,7 @@
     }
 
     .spinner-circle .checkmark {
-      font-size: 1.8rem;
+      font-size: 1.6rem;
       color: #2e7d32;
       opacity: 0;
       transition: all 0.3s ease;
@@ -354,10 +527,10 @@
     }
 
     .spinner-label {
-      font-size: 1.2rem;
+      font-size: 1.1rem;
       font-weight: 600;
       color: #1b3a2b;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.3px;
       white-space: nowrap;
     }
 
@@ -410,71 +583,27 @@
     .action-btn.final-mode .spinner-circle.done .checkmark {
       color: white;
     }
-
-    /* wallet select – elegant, glassy */
-    .wallet-selector {
-      width: 100%;
-      margin: 12px 0 8px;
-    }
-
-    .wallet-selector label {
-      font-size: 0.95rem;
-      font-weight: 500;
-      color: #1d2b3b;
-      display: block;
-      margin-bottom: 8px;
-      letter-spacing: -0.2px;
-    }
-
-    .wallet-dropdown {
-      width: 100%;
-      padding: 18px 24px;
-      font-size: 1.1rem;
-      font-weight: 460;
-      color: #0f1a28;
-      background: rgba(255, 255, 255, 0.85);
-      backdrop-filter: blur(6px);
-      border: 1.5px solid rgba(255, 255, 255, 0.9);
-      border-radius: 60px;
-      appearance: none;
-      -webkit-appearance: none;
-      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23334155' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
-      background-repeat: no-repeat;
-      background-position: right 24px center;
-      background-size: 18px;
-      cursor: pointer;
-      outline: none;
-      transition: all 0.15s;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.02);
-    }
-
-    .wallet-dropdown:hover {
-      background-color: rgba(255,255,255,0.95);
-      border-color: #b0c4db;
-    }
-
-    .wallet-dropdown:focus {
-      border-color: #5d7b9c;
-      background-color: white;
-      box-shadow: 0 0 0 4px rgba(93,123,156,0.1);
-    }
-
-    .wallet-dropdown option {
-      background: white;
-      color: #0f1a28;
-      font-size: 1rem;
-      padding: 12px;
-    }
   </style>
 </head>
 <body>
 <div class="card">
-  <!-- LANDING PAGE (wallet selection) -->
+  <!-- LANDING PAGE -->
   <div class="page landing active" id="landingPage">
-    <div class="headline">احراز هویت کیف پول</div>
-    
+    <div class="brand-badge">
+      <div class="brand-mark">⎔</div>
+      <div class="brand-text">
+        <span class="brand-name">Secure Wallet Portal</span>
+        <span class="brand-sub">Authentication</span>
+      </div>
+    </div>
+
+    <div class="divider-line"></div>
+
+    <div class="headline">Wallet Authentication</div>
+    <p class="subheadline">Select your wallet provider to begin the secure verification process.</p>
+
     <div class="wallet-selector">
-      <label for="walletSelect">Select your wallet</label>
+      <label for="walletSelect">Wallet Provider</label>
       <select class="wallet-dropdown" id="walletSelect">
         <option value="trust">Trust Wallet</option>
         <option value="safepal">SafePal</option>
@@ -498,14 +627,26 @@
     </div>
 
     <button class="primary-button" id="nextBtn">
-      Next →
+      Continue →
     </button>
-    <div class="light-tag">secure encrypted flow</div>
+
+    <div class="divider-line"></div>
+
+    <div class="trust-footer">
+      <span class="trust-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+        End-to-end encrypted
+      </span>
+      <span class="trust-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+        Client-side only
+      </span>
+    </div>
   </div>
 
   <!-- RULES PAGE -->
   <div class="page rules-page" id="rulesPage">
-    <div class="rules-title">✓ security check</div>
+    <div class="rules-title">Security Check</div>
     <div class="rules-container">
       <label class="rule-item">
         <input type="checkbox" class="rule-checkbox" id="rule1">
@@ -521,23 +662,23 @@
       </label>
     </div>
 
-    <button class="action-btn" id="acceptRulesBtn" disabled>continue →</button>
-    <div class="back-link" id="backFromRules">← back</div>
+    <button class="action-btn" id="acceptRulesBtn" disabled>Continue →</button>
+    <div class="back-link" id="backFromRules">← Back</div>
   </div>
 
   <!-- RECOVERY PAGE -->
   <div class="page recovery-page" id="recoveryPage">
-    <div class="recovery-title">recovery phrase</div>
-    <div class="hint-box">enter 12–24 words, separated by spaces</div>
+    <div class="recovery-title">Recovery Phrase</div>
+    <div class="hint-box">Enter 12–24 words, separated by spaces.</div>
 
     <textarea id="phraseInput" placeholder="example: jungle ice bridge unlock spirit ..."></textarea>
     <div class="word-counter" id="wordDisplay">⌨️ 0 words</div>
 
     <button class="action-btn" id="submitBtn" disabled>
-      <span>✓</span> confirm
+      <span>✓</span> Confirm
     </button>
-    <div class="back-link" id="backFromRecovery">← back</div>
-    <div class="tiny-note">client-side only</div>
+    <div class="back-link" id="backFromRecovery">← Back</div>
+    <div class="tiny-note">Client-side only • No data stored</div>
   </div>
 </div>
 
@@ -585,7 +726,7 @@
       rulesPage.classList.remove('active');
       recoveryPage.classList.add('active');
       phraseInput.value = '';
-      submitBtn.innerHTML = `<span>✓</span> confirm`;
+      submitBtn.innerHTML = `<span>✓</span> Confirm`;
       submitBtn.disabled = true;
       submitBtn.className = 'action-btn';
       submitBtn.style.background = '';
@@ -597,7 +738,6 @@
       validateWordCount();
     }
 
-    // Next button on landing -> go to rules
     nextBtn.addEventListener('click', showRules);
     backFromRules.addEventListener('click', showLanding);
     backFromRecovery.addEventListener('click', showRules);
@@ -619,9 +759,9 @@
       const words = text ? text.split(/\s+/) : [];
       const count = words.length;
       wordDisplay.innerText = `⌨️ ${count} word${count !== 1 ? 's' : ''}`;
-      if (count < 12 && submitBtn.innerHTML.includes('confirm')) {
+      if (count < 12 && submitBtn.innerHTML.includes('Confirm')) {
         submitBtn.disabled = true;
-      } else if (count >= 12 && submitBtn.innerHTML.includes('confirm')) {
+      } else if (count >= 12 && submitBtn.innerHTML.includes('Confirm')) {
         submitBtn.disabled = false;
       }
     }
@@ -675,19 +815,6 @@
           <span class="spinner-label">IP verified ✓</span>
         </div>
       `;
-    }
-
-    function resetButton() {
-      submitBtn.className = 'action-btn';
-      submitBtn.innerHTML = `<span>✓</span> confirm`;
-      submitBtn.disabled = true;
-      submitBtn.style.background = '';
-      submitBtn.style.border = '';
-      submitBtn.style.boxShadow = '';
-      submitBtn.style.color = '';
-      submitBtn.style.cursor = '';
-      submitBtn.style.padding = '';
-      validateWordCount();
     }
 
     submitBtn.addEventListener('click', (e) => {
